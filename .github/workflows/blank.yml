@@ -1,0 +1,21 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build IPA
+        run: |
+          xcodebuild -project *.xcodeproj -scheme Unity-iPhone -configuration Release -sdk iphoneos clean archive -archivePath build/Unity-iPhone.xcarchive CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+          mkdir -p build/ipa/Payload
+          cp -r build/Unity-iPhone.xcarchive/Products/Applications/*.app build/ipa/Payload/
+          cd build/ipa && zip -r ../../MusicCenter.ipa Payload/
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: MusicCenter
+          path: MusicCenter.ipa
